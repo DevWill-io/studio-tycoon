@@ -93,6 +93,8 @@ var mostrar_fps: bool = false
 signal graficos_alterados(nivel: int)
 signal mostrar_fps_alterado(ativo: bool)
 
+var _ultimo_sinal_notas_ms: int = 0
+
 func set_qualidade_grafica(nivel: int) -> void:
 	qualidade_grafica = clamp(nivel, 0, 2)
 	aplicar_configuracoes_graficas()
@@ -398,13 +400,15 @@ func formatar_nps() -> String:
 
 # ============ HELPERS DE ESTADO ============
 func adicionar_notas(valor: float) -> void:
-	if valor <= 0.0: return
 	notas += valor
 	notas_totais += valor
 	notas_ganhas_na_run += valor
-	_verificar_estagio()
-	verificar_conquistas()
-	notas_alteradas.emit()
+	
+	# Só avisa os 28 cards da loja a cada 200ms para não travar a CPU no clique
+	var agora: int = Time.get_ticks_msec()
+	if agora - _ultimo_sinal_notas_ms >= 200:
+		_ultimo_sinal_notas_ms = agora
+		notas_alteradas.emit()
 
 func gastar_notas(valor: float) -> bool:
 	if valor > notas: return false

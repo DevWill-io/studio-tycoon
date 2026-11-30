@@ -65,6 +65,10 @@ var _bg_from_bottom: Color
 var _bg_to_top: Color
 var _bg_to_bottom: Color
 
+var _float_pool: Array[Node] = []
+var _float_pool_idx: int = 0
+const FLOAT_POOL_SIZE: int = 10
+
 # =====================================================================
 # READY
 # =====================================================================
@@ -73,6 +77,7 @@ func _ready() -> void:
 	inst_label.text = instrument_emoji
 
 	_apply_safe_area()
+	_setup_float_pool()
 	_setup_background()
 	_style_panels()
 	_click_stream = _generate_click_beep()
@@ -314,22 +319,33 @@ func _animate_instrument() -> void:
 # =====================================================================
 # FLOATING TEXT
 # =====================================================================
-func _spawn_floating_text(screen_pos: Vector2, texto: String, cor: Color, pitch: float) -> void:
+func _setup_float_pool() -> void:
 	if floating_text_scene == null: return
-	
-	# Gráfico Baixo (0): não cria textos normais (brancos) para não lagar
+	for i in range(FLOAT_POOL_SIZE):
+		var ft := floating_text_scene.instantiate()
+		ft.visible = false
+		float_layer.add_child(ft)
+		_float_pool.append(ft)
+
+func _spawn_floating_text(screen_pos: Vector2, texto: String, cor: Color, pitch: float) -> void:
+	if _float_pool.is_empty(): return
 	if Global.qualidade_grafica == 0 and cor == Color.WHITE:
 		return
-	
-	# Gráfico Médio (1): máximo de 8 textos ao mesmo tempo na tela
-	if Global.qualidade_grafica == 1 and float_layer.get_child_count() >= 8:
-		return
 
-	var ft := floating_text_scene.instantiate()
-	float_layer.add_child(ft)
+	var ft := _float_pool[_float_pool_idx]
+	_float_pool_idx = (_float_pool_idx + 1) % FLOAT_POOL_SIZE
+
+	# Se por algum motivo foi apagado, recria no mesmo slot do pool
+	if not is_instance_valid(ft):
+		ft = floating_text_scene.instantiate()
+		float_layer.add_child(ft)
+		_float_pool[_float_pool_idx] = ft
+
 	var local_pos: Vector2 = float_layer.get_global_transform_with_canvas().affine_inverse() * screen_pos
 	ft.position = local_pos - Vector2(40, 20) + Vector2(randf_range(-30, 30), 0)
-	ft.setup(texto, cor, _click_stream, pitch)
+	ft.visible = true
+	ft.modulate.a = 1.0
+	ft.setup(texto, cor, null, pitch)
 
 # =====================================================================
 # HUD

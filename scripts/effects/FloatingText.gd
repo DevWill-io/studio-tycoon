@@ -23,4 +23,4 @@ func setup(texto: String, cor: Color, stream: AudioStream, pitch: float, duracao
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(self, "modulate:a", 0.0, duracao) \
 		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.finished.connect(queue_free)
+	tween.finished.connect(hide)

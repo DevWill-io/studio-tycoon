@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Studio Tycoon"
-config/version="1.0.6"
+config/version="1.0.7"
 run/main_scene="uid://xqlbybwxud27"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 run/max_fps=60
