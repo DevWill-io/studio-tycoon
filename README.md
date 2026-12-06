@@ -1,4 +1,4 @@
-# 🎸 Studio Tycoon (v1.0.6)
+# 🎸 Studio Tycoon
 
 Um jogo *idle/clicker* de gestão de estúdio musical desenvolvido na **Godot 4.x (GDScript 2.0)**, projetado para rodar de forma fluida tanto no **PC (Windows/Linux)** quanto em **dispositivos móveis (Android)**.
 
